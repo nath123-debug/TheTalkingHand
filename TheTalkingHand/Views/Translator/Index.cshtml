@@ -1,0 +1,191 @@
+﻿@model TheTalkingHand.ViewModels.TranslatorViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Live Sign Language Translator";
+    var gestureMapJson = JsonSerializer.Serialize(
+        Model.ActiveGestures.ToDictionary(
+            g => g.GestureName,
+            g => new { id = g.GestureClassId, meaning = g.Meaning, description = g.Description }
+        )
+    );
+}
+
+<section class="py-4 py-lg-5">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+            <div>
+                <span class="section-eyebrow">Browser Inference Engine</span>
+                <h1 class="h2 font-serif-display text-white mb-1">Real-Time Sign Translator</h1>
+                <p class="text-muted-custom small mb-0">
+                    All video processing occurs locally in your browser. Zero camera frames are uploaded.
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="status-pill" id="modelStatusPill" role="status" aria-live="polite">
+                    <span class="status-dot warning" id="modelStatusDot"></span>
+                    <span id="modelStatusText">Initializing Model...</span>
+                </span>
+                <span class="status-pill" id="handStatusPill" role="status" aria-live="polite">
+                    <span class="status-dot" id="handStatusDot"></span>
+                    <span id="handStatusText">Camera Idle</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- Global System Error / Notice Banner -->
+        <div id="systemAlertBox" class="alert d-none mb-4 border-0" role="alert" style="background-color: rgba(239, 68, 68, 0.14); color: #FCA5A5;">
+            <div class="d-flex align-items-start gap-2">
+                <i class="bi bi-exclamation-triangle-fill fs-5 mt-1"></i>
+                <div>
+                    <strong id="systemAlertTitle" class="d-block">System Notice</strong>
+                    <span id="systemAlertMessage" class="small"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Two-Column Desktop / Stacked Mobile Layout -->
+        <div class="row g-4">
+            <!-- LEFT PANEL: Camera Detection -->
+            <div class="col-lg-7">
+                <div class="surface-card h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 text-white mb-0">
+                            <i class="bi bi-camera-video text-teal me-2"></i>Camera Detection
+                        </h2>
+                        <span class="small text-muted-custom" id="recognitionStateLabel">Standby</span>
+                    </div>
+
+                    <!-- Webcam & Landmark Overlay Stage -->
+                    <div class="video-stage mb-3" id="videoStage">
+                        <video id="webcamVideo" playsinline muted autoplay></video>
+                        <canvas id="landmarkCanvas"></canvas>
+
+                        <!-- Idle / Loading Placeholder Overlay -->
+                        <div id="cameraOverlay" class="position-absolute inset-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center text-center p-4" style="background: rgba(13, 15, 20, 0.88); z-index: 5;">
+                            <div id="modelLoaderSpinner" class="spinner-border text-teal mb-3" role="status" aria-label="Loading recognition model"></div>
+                            <div class="icon-badge-teal d-none" id="cameraReadyIcon">
+                                <i class="bi bi-camera-video"></i>
+                            </div>
+                            <h3 class="h6 text-white mb-1" id="overlayTitle">Loading Recognition Pipeline...</h3>
+                            <p class="small text-muted-custom mb-0" style="max-width: 340px;" id="overlaySubtitle">
+                                Preparing MediaPipe Hands and TensorFlow.js classifier in your browser.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Camera Controls -->
+                    <div class="d-flex flex-wrap gap-2 mt-auto">
+                        <button type="button" id="btnStartCamera" class="btn btn-teal" disabled>
+                            <i class="bi bi-play-fill me-1"></i>Start Camera
+                        </button>
+                        <button type="button" id="btnStopCamera" class="btn btn-outline-subtle" disabled>
+                            <i class="bi bi-stop-fill me-1"></i>Stop Camera
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: Translation Output -->
+            <div class="col-lg-5">
+                <div class="surface-card h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 text-white mb-0">
+                            <i class="bi bi-chat-square-text text-teal me-2"></i>Translation Output
+                        </h2>
+                        <span class="badge rounded-pill" id="confidenceBadge" style="background-color: var(--accent-dark-teal); color: var(--accent-teal);">
+                            No Active Match
+                        </span>
+                    </div>
+
+                    <!-- Recognized Output Box -->
+                    <div class="translation-display mb-3 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="small text-muted-custom text-uppercase fw-semibold mb-1" id="recognizedGestureCode">
+                                Waiting for confident gesture...
+                            </div>
+                            <div class="fs-2 fw-semibold text-white" id="translatedTextOutput" aria-live="polite">
+                                —
+                            </div>
+                        </div>
+                        <div class="small text-muted-custom mt-2" id="gestureHintText">
+                            Hold a supported gesture steady inside the camera frame.
+                        </div>
+                    </div>
+
+                    <!-- Output Action Buttons -->
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <button type="button" id="btnSpeakText" class="btn btn-teal" disabled>
+                            <i class="bi bi-volume-up-fill me-1"></i>Speak Text
+                        </button>
+                        <button type="button" id="btnCopyText" class="btn btn-outline-subtle" disabled>
+                            <i class="bi bi-clipboard me-1"></i>Copy Text
+                        </button>
+                        <button type="button" id="btnClearOutput" class="btn btn-outline-subtle" disabled>
+                            <i class="bi bi-x-circle me-1"></i>Clear Output
+                        </button>
+                    </div>
+
+                    <!-- Session Recognition History -->
+                    <div class="border-top pt-3 mt-auto" style="border-color: var(--border-muted) !important;">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h3 class="h6 text-white mb-0">Session History</h3>
+                            <span class="small text-muted-custom" id="historyCountLabel">0 items</span>
+                        </div>
+                        <ul id="recognitionHistoryList" class="list-unstyled mb-0 d-grid gap-2" style="max-height: 190px; overflow-y: auto;">
+                            <li class="small text-muted-custom fst-italic" id="emptyHistoryPlaceholder">
+                                Recognized phrases will appear here.
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Supported Gestures Reference Strip -->
+        <div class="surface-card mt-4">
+            <h3 class="h6 text-white mb-3">
+                <i class="bi bi-info-circle text-teal me-2"></i>Currently Active Supported Gestures (@Model.ActiveGestures.Count)
+            </h3>
+            <div class="row g-3">
+                @foreach (var gesture in Model.ActiveGestures)
+                {
+                    <div class="col-sm-6 col-md-4 col-lg-2">
+                        <div class="p-2.5 rounded-3 h-100" style="background-color: #11131B; border: 1px solid var(--border-muted); padding: 0.75rem;">
+                            <div class="fw-semibold text-teal small">@gesture.Meaning</div>
+                            <div class="text-muted-custom" style="font-size: 0.75rem;">@gesture.Description</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Hidden Anti-Forgery Token for optional logged-in translation history persistence -->
+<form id="antiForgeryForm" class="d-none">
+    @Html.AntiForgeryToken()
+</form>
+
+@section Scripts {
+    <!-- MediaPipe Hands & Drawing Utilities -->
+    <script src="https://cdn.jsdelivr.net/npm/@@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <!-- TensorFlow.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@@tensorflow/tfjs@4.20.0/dist/tf.min.js" crossorigin="anonymous"></script>
+
+    <script>
+        window.TALKING_HAND_CONFIG = {
+            gestureCatalog: @Html.Raw(gestureMapJson),
+            saveHistoryUrl: '@Url.Action("LogTranslation", "Translator")',
+            modelUrl: '/models/gesture_model/model.json',
+            confidenceThreshold: 0.82,
+            stabilityFramesRequired: 10
+        };
+    </script>
+
+    <script src="~/js/hand-tracker.js" asp-append-version="true"></script>
+    <script src="~/js/gesture-classifier.js" asp-append-version="true"></script>
+    <script src="~/js/speech-engine.js" asp-append-version="true"></script>
+    <script src="~/js/translator-app.js" asp-append-version="true"></script>
+}

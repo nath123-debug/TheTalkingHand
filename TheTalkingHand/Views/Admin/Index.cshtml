@@ -1,0 +1,169 @@
+﻿@model TheTalkingHand.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Administrator Dashboard";
+}
+
+<section class="py-5">
+    <div class="container">
+        <div class="mb-4">
+            <span class="section-eyebrow">System Administration</span>
+            <h1 class="h2 font-serif-display text-white">Dashboard Overview</h1>
+        </div>
+
+        @if (TempData["AdminSuccess"] != null)
+        {
+            <div class="alert border-0 mb-4" style="background-color: rgba(0, 214, 181, 0.14); color: var(--accent-teal);">
+                @TempData["AdminSuccess"]
+            </div>
+        }
+        @if (TempData["AdminError"] != null)
+        {
+            <div class="alert border-0 mb-4" style="background-color: rgba(239, 68, 68, 0.14); color: #FCA5A5;">
+                @TempData["AdminError"]
+            </div>
+        }
+
+        <!-- Verified Usage Statistics -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <div class="surface-card py-3">
+                    <div class="small text-muted-custom">Active / Total Gestures</div>
+                    <div class="h3 text-teal fw-bold mb-0">@Model.ActiveGestures / @Model.TotalGestures</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="surface-card py-3">
+                    <div class="small text-muted-custom">Logged Translations</div>
+                    <div class="h3 text-white fw-bold mb-0">@Model.TotalTranslations</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="surface-card py-3">
+                    <div class="small text-muted-custom">Registered Users</div>
+                    <div class="h3 text-white fw-bold mb-0">@Model.TotalUsers</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="surface-card py-3">
+                    <div class="small text-muted-custom">Feedback Entries</div>
+                    <div class="h3 text-white fw-bold mb-0">@Model.TotalFeedbacks</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Gesture Form + Gesture Class Table -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-4">
+                <div class="surface-card h-100">
+                    <h2 class="h5 text-white mb-3">Add New Gesture Class</h2>
+                    <form asp-action="AddGesture" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-3">
+                            <label class="form-label small text-white">Model Class Key</label>
+                            <input asp-for="NewGesture.GestureName" class="form-control form-control-dark" placeholder="e.g., PLEASE" required />
+                            <div class="form-text text-muted-custom small">Must match the trained TensorFlow.js class label.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small text-white">Spoken / Displayed Meaning</label>
+                            <input asp-for="NewGesture.Meaning" class="form-control form-control-dark" placeholder="e.g., Please" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small text-white">Hand Formation Description</label>
+                            <textarea asp-for="NewGesture.Description" rows="2" class="form-control form-control-dark" placeholder="Describe how the user performs this sign"></textarea>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input asp-for="NewGesture.IsActive" class="form-check-input" checked />
+                            <label asp-for="NewGesture.IsActive" class="form-check-label small text-white">Active immediately</label>
+                        </div>
+                        <button type="submit" class="btn btn-teal w-100">Add Gesture Class</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="surface-card h-100">
+                    <h2 class="h5 text-white mb-3">Manage Gesture Classes</h2>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle mb-0" style="--bs-table-bg: transparent;">
+                            <thead>
+                                <tr class="text-muted-custom small">
+                                    <th>Class Key</th>
+                                    <th>Meaning</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var g in Model.Gestures)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold text-teal small">@g.GestureName</td>
+                                        <td class="text-white">@g.Meaning</td>
+                                        <td>
+                                            @if (g.IsActive)
+                                            {
+                                                <span class="badge rounded-pill" style="background-color: var(--accent-dark-teal); color: var(--accent-teal);">Active</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge rounded-pill bg-secondary">Inactive</span>
+                                            }
+                                        </td>
+                                        <td class="text-end">
+                                            <a asp-action="EditGesture" asp-route-id="@g.GestureClassId" class="btn btn-sm btn-outline-subtle me-1">Edit</a>
+                                            <form asp-action="ToggleGesture" asp-route-id="@g.GestureClassId" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-outline-subtle">
+                                                    @(g.IsActive ? "Deactivate" : "Activate")
+                                                </button>
+                                            </form>
+                                            <form asp-action="DeleteGesture" asp-route-id="@g.GestureClassId" method="post" class="d-inline" onsubmit="return confirm('Delete this gesture class permanently?');">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-outline-danger ms-1">Delete</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Feedback Table -->
+        <div class="surface-card">
+            <h2 class="h5 text-white mb-3">User Feedback</h2>
+            @if (!Model.FeedbackList.Any())
+            {
+                <p class="text-muted-custom small mb-0">No user feedback submitted yet.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0" style="--bs-table-bg: transparent;">
+                        <thead>
+                            <tr class="text-muted-custom small">
+                                <th>User</th>
+                                <th>Type</th>
+                                <th>Message</th>
+                                <th>Submitted (UTC)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var fb in Model.FeedbackList)
+                            {
+                                <tr>
+                                    <td class="small text-white">@(fb.User?.Email ?? "Guest")</td>
+                                    <td><span class="badge bg-dark border border-secondary">@fb.FeedbackType</span></td>
+                                    <td class="small text-muted-custom">@fb.Message</td>
+                                    <td class="small text-muted-custom">@fb.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</section>

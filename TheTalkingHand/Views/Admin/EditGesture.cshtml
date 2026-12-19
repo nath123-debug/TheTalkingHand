@@ -1,0 +1,48 @@
+﻿@model TheTalkingHand.Models.GestureClass
+@{
+    ViewData["Title"] = "Edit Gesture Class";
+}
+
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-6">
+                <div class="surface-card">
+                    <h1 class="h4 font-serif-display text-white mb-3">Edit Gesture Class</h1>
+                    <form asp-action="EditGesture" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="GestureClassId" />
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="GestureName" class="form-label small text-white">Model Class Key</label>
+                            <input asp-for="GestureName" class="form-control form-control-dark" />
+                            <span asp-validation-for="GestureName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Meaning" class="form-label small text-white">Meaning</label>
+                            <input asp-for="Meaning" class="form-control form-control-dark" />
+                            <span asp-validation-for="Meaning" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label small text-white">Description</label>
+                            <textarea asp-for="Description" rows="3" class="form-control form-control-dark"></textarea>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input asp-for="IsActive" class="form-check-input" />
+                            <label asp-for="IsActive" class="form-check-label small text-white">Active</label>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-teal">Save Changes</button>
+                            <a asp-action="Index" class="btn btn-outline-subtle">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

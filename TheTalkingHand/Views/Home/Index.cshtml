@@ -1,0 +1,241 @@
+﻿@model TheTalkingHand.ViewModels.HomeViewModel
+@{
+    ViewData["Title"] = "Real-Time Sign Language to Speech";
+}
+
+<!-- HERO SECTION -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="section-eyebrow d-inline-block mb-3">
+                    <i class="bi bi-shield-check me-1"></i> Client-Side Computer Vision
+                </span>
+                <h1 class="hero-title mb-4">
+                    Sign language,<br />
+                    <span class="accent-italic">spoken aloud</span><br />
+                    in real time.
+                </h1>
+                <p class="hero-subtitle mb-4">
+                    The Talking Hand uses in-browser computer vision to recognize supported sign language gestures and translate them into text and natural speech — privately, and without uploading your camera feed.
+                </p>
+
+                <div class="d-flex flex-wrap gap-3">
+                    <a asp-controller="Translator" asp-action="Index" class="btn btn-teal">
+                        <i class="bi bi-camera-video me-2"></i>Open Web Translator
+                    </a>
+                    <a href="#how-it-works" class="btn btn-outline-subtle">
+                        How It Works
+                    </a>
+                </div>
+
+                <!-- Verified System Measurements Only -->
+                <div class="metrics-strip row g-3">
+                    <div class="col-4">
+                        <div class="metric-value">@Model.ActiveGestureCount</div>
+                        <div class="metric-label">Supported Gestures</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="metric-value">@Model.LandmarksPerHand</div>
+                        <div class="metric-label">3D Hand Landmarks</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="metric-value">@Model.VideoFramesUploaded</div>
+                        <div class="metric-label">Video Frames Uploaded</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Detection Preview Card -->
+            <div class="col-lg-6">
+                <div class="surface-card">
+                    <div class="preview-camera-box">
+                        <div class="icon-badge-teal" aria-hidden="true">
+                            <i class="bi bi-camera-video"></i>
+                        </div>
+                        <h2 class="h4 text-white fw-semibold mb-2">Live Sign Detection</h2>
+                        <p class="text-muted-custom mx-auto mb-4" style="max-width: 370px;">
+                            Your camera feed is processed in your browser. Camera access is required to begin.
+                        </p>
+                        <a asp-controller="Translator" asp-action="Index" class="btn btn-teal px-4 py-2 mb-3">
+                            Start Web Demo
+                        </a>
+                        <div class="small text-muted-custom">
+                            Works in your browser · Camera permission required
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- HOW IT WORKS SECTION -->
+<section id="how-it-works" class="section-block">
+    <div class="container">
+        <div class="mb-5">
+            <span class="section-eyebrow">Workflow</span>
+            <h2 class="section-heading">How It Works</h2>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="surface-card h-100">
+                    <span class="step-number">Step 01</span>
+                    <div class="fs-3 text-teal mb-2"><i class="bi bi-webcam"></i></div>
+                    <h3 class="h5 text-white">Camera Access</h3>
+                    <p class="text-muted-custom small mb-0">
+                        The user allows the browser to access the local webcam stream via standard WebRTC permissions.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="surface-card h-100">
+                    <span class="step-number">Step 02</span>
+                    <div class="fs-3 text-teal mb-2"><i class="bi bi-bounding-box-circles"></i></div>
+                    <h3 class="h5 text-white">Hand Detection</h3>
+                    <p class="text-muted-custom small mb-0">
+                        MediaPipe Hands locates the user's hand in real time and extracts 21 3D spatial landmarks.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="surface-card h-100">
+                    <span class="step-number">Step 03</span>
+                    <div class="fs-3 text-teal mb-2"><i class="bi bi-cpu"></i></div>
+                    <h3 class="h5 text-white">Gesture Recognition</h3>
+                    <p class="text-muted-custom small mb-0">
+                        A TensorFlow.js classification model evaluates normalized landmark coordinates to identify supported gestures.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="surface-card h-100">
+                    <span class="step-number">Step 04</span>
+                    <div class="fs-3 text-teal mb-2"><i class="bi bi-volume-up"></i></div>
+                    <h3 class="h5 text-white">Text &amp; Speech Output</h3>
+                    <p class="text-muted-custom small mb-0">
+                        The system displays the recognized meaning on screen and speaks it aloud using the Web Speech API.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- TECHNOLOGY SECTION -->
+<section id="technology" class="section-block">
+    <div class="container">
+        <div class="mb-5">
+            <span class="section-eyebrow">Architecture</span>
+            <h2 class="section-heading">Technology Stack</h2>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <div class="surface-card h-100">
+                    <h3 class="h5 text-white mb-2"><i class="bi bi-filetype-cs text-teal me-2"></i>C# &amp; ASP.NET Core MVC</h3>
+                    <p class="text-muted-custom small mb-0">
+                        Handles server-side routing, role-based authorization, user authentication, and administrative gesture management.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="surface-card h-100">
+                    <h3 class="h5 text-white mb-2"><i class="bi bi-database text-teal me-2"></i>Microsoft SQL Server</h3>
+                    <p class="text-muted-custom small mb-0">
+                        Stores user accounts, supported gesture definitions, text translation logs, and user feedback via Entity Framework Core.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="surface-card h-100">
+                    <h3 class="h5 text-white mb-2"><i class="bi bi-code-slash text-teal me-2"></i>HTML5, CSS3 &amp; JavaScript</h3>
+                    <p class="text-muted-custom small mb-0">
+                        Delivers a responsive, accessible user interface across desktop, tablet, and mobile viewports.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="surface-card h-100">
+                    <h3 class="h5 text-white mb-2"><i class="bi bi-hand-index text-teal me-2"></i>MediaPipe Hands</h3>
+                    <p class="text-muted-custom small mb-0">
+                        Performs real-time browser-based hand detection and extracts 21 skeletal landmark points per frame.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="surface-card h-100">
+                    <h3 class="h5 text-white mb-2"><i class="bi bi-diagram-3 text-teal me-2"></i>TensorFlow.js</h3>
+                    <p class="text-muted-custom small mb-0">
+                        Executes the gesture classification neural network directly on the client device using WebGL acceleration.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="surface-card h-100">
+                    <h3 class="h5 text-white mb-2"><i class="bi bi-megaphone text-teal me-2"></i>Web Speech API</h3>
+                    <p class="text-muted-custom small mb-0">
+                        Synthesizes natural spoken audio from translated gesture text directly inside modern web browsers.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- IMPACT SECTION -->
+<section id="impact" class="section-block">
+    <div class="container">
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-6">
+                <span class="section-eyebrow">Accessibility &amp; Purpose</span>
+                <h2 class="section-heading mb-3">Bridging Everyday Communication Gaps</h2>
+                <p class="text-muted-custom">
+                    The Talking Hand is designed to help sign language users communicate basic phrases quickly with individuals who do not understand sign language—such as in classrooms, reception desks, clinics, or retail counters.
+                </p>
+                <div class="p-3 rounded-3 mt-4" style="background-color: rgba(6, 61, 56, 0.35); border: 1px solid var(--border-subtle);">
+                    <p class="small mb-0 text-white">
+                        <strong>Important Scope Notice:</strong> This application serves as an assistive communication aid for supported static gestures. It is not a replacement for certified professional sign language interpreters or full grammatical sign language translation.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="surface-card">
+                    <ul class="list-unstyled mb-0 d-grid gap-3">
+                        <li class="d-flex gap-3">
+                            <i class="bi bi-check-circle-fill text-teal fs-5"></i>
+                            <div>
+                                <strong class="text-white d-block">More Accessible Communication</strong>
+                                <span class="text-muted-custom small">Reduces friction during routine interactions without requiring specialized hardware.</span>
+                            </div>
+                        </li>
+                        <li class="d-flex gap-3">
+                            <i class="bi bi-check-circle-fill text-teal fs-5"></i>
+                            <div>
+                                <strong class="text-white d-block">Real-Time Text &amp; Optional Speech Output</strong>
+                                <span class="text-muted-custom small">Displays clear readable text immediately and speaks aloud on demand.</span>
+                            </div>
+                        </li>
+                        <li class="d-flex gap-3">
+                            <i class="bi bi-check-circle-fill text-teal fs-5"></i>
+                            <div>
+                                <strong class="text-white d-block">Browser-Based Privacy</strong>
+                                <span class="text-muted-custom small">Camera frames stay strictly on the user's device during detection and classification.</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
